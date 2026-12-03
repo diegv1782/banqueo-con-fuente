@@ -1027,10 +1027,12 @@ async function boot(){
   $('settings-btn').addEventListener('click',openSettings);
   $('settings-close').addEventListener('click',()=>$('settings-dialog').close());
 
-  try{
-    const st=await fetch('/api/gemini/status');
-    if(st.ok){const d=await st.json();serverGeminiReady=!!(d&&d.configured);serverDbReady=!!(d&&d.storage)}
-  }catch{}
+  if(!location.hostname.endsWith('.github.io')){
+    try{
+      const st=await fetch('/api/gemini/status');
+      if(st.ok){const d=await st.json();serverGeminiReady=!!(d&&d.configured);serverDbReady=!!(d&&d.storage)}
+    }catch{}
+  }
 
   document.addEventListener('visibilitychange',async()=>{
     if(document.hidden||storageMode!=='local'||!serverDbReady||session||job||$('settings-dialog').open)return;
