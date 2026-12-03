@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Banqueo con Fuente</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="brand">
+          <p class="eyebrow">Estudio basado en evidencia</p>
+          <h1>Banqueo con Fuente</h1>
+          <p class="subtitle">1. Sube tu material · 2. Genera preguntas · 3. Practica con citas subrayadas</p>
+        </div>
+        <div class="masthead-actions">
+          <span id="cloud-pill" class="pill" aria-live="polite">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="cloud-label">Almacenamiento local</span>
+          </span>
+          <button type="button" id="theme-btn" class="btn quiet sm" aria-label="Cambiar tema de color">Tema</button>
+          <button type="button" id="settings-btn" class="btn sec sm">Configuración</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="status" class="note" role="status" hidden></div>
+      <nav id="nav" class="tabs" role="tablist" aria-label="Secciones principales"></nav>
+      <div id="view">
+        <p class="muted">Cargando fuentes y bancos…</p>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title" closedby="any">
+    <div class="dialog-head">
+      <div>
+        <h2 id="settings-title">Configuración de Google y Gemini</h2>
+        <p class="muted">Tus credenciales se guardan solo en este navegador, nunca en el código.</p>
+      </div>
+      <button type="button" id="settings-close" class="btn quiet sm" aria-label="Cerrar configuración">Cerrar</button>
+    </div>
+    <div id="settings-body" class="dialog-body"></div>
+  </dialog>
+
+  <script src="app.js" defer fetchpriority="high"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+</body>
+</html>
