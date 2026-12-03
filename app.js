@@ -464,29 +464,37 @@ async function sendGeminiRequest(model,prompt,signal){
   }
 }
 
-async function callGeminiJson(prompt,signal,onWait){
-  const primary=getGeminiModel();
-  const delays=[4000,8000];
-  for(let attempt=0;attempt<=delays.length;attempt++){
-    try{
-      return await sendGeminiRequest(primary,prompt,signal);
-    }catch(e){
-      if(e&&(e.name==='AbortError'||e.code==='cancelled'))throw e;
-      const transient=e&&(e.status===429||e.status===503);
-      if(!transient)throw e;
-      if(attempt<delays.length){
-        const waitMs=Math.min(20000,Math.max(delays[attempt],(e.retryAfter||0)*1000));
-        if(onWait)onWait('Límite temporal de tokens/demanda en '+primary+'. Reintentando en '+Math.ceil(waitMs/1000)+'s…');
-        await sleepSignal(waitMs,signal);
-        continue;
+function isQuotaOrOverload(e){
+  if(!e)return false;
+  if(e.status===429||e.status===503||e.status===500||e.status===504)return true;
+  if(e.status===400&&/quota|token|limit|exhausted|exceeded|capacity/i.test(e.message||''))return true;
+  return false;
+}
+
+async function callGeminiJson(prompt,signal,onWait,preferredModel){
+  const start=preferredModel||getGeminiModel();
+  const order=[start,...GEMINI_MODELS.map(m=>m[0]).filter(m=>m!==start)];
+  let lastErr=null;
+  for(let round=0;round<2;round++){
+    if(round>0){
+      if(onWait)onWait('Todos los modelos alcanzaron límite temporal; reintentando en 4s…');
+      await sleepSignal(4000,signal);
+    }
+    for(let i=0;i<order.length;i++){
+      const model=order[i];
+      try{
+        const data=await sendGeminiRequest(model,prompt,signal);
+        return{data,model};
+      }catch(e){
+        if(e&&(e.name==='AbortError'||e.code==='cancelled'))throw e;
+        if(!isQuotaOrOverload(e))throw e;
+        lastErr=e;
+        const next=order[i+1];
+        if(next&&onWait)onWait('Límite alcanzado en '+model+'; migrando inmediatamente a '+next+'…');
       }
-      if(primary!=='gemini-3.5-flash-lite'){
-        if(onWait)onWait(primary+' saturado; cambiando automáticamente a gemini-3.5-flash-lite…');
-        return await sendGeminiRequest('gemini-3.5-flash-lite',prompt,signal);
-      }
-      throw e;
     }
   }
+  throw lastErr;
 }
 
 const MAX_BATCH_CHARS=14000;
@@ -550,11 +558,14 @@ async function generate(o){
     if(!groups.length)throw{message:'Ese rango no tiene texto.'};
     const idxs=groups.length>1?interleaveGroups(groups):groups[0];
     const batches=Math.ceil(o.n/6),segs=plan(idxs,passages,batches);
+    let activeModel=getGeminiModel();
     const prev=bankId?S.banks.get(bankId).questions.map(q=>q.stem.slice(0,70)):[];
     for(let b=0;b<batches;b++){
       if(b>0)await sleepSignal(1200,ctl.signal);
-      const n=Math.min(6,o.n-b*6);job.msg='Redactando tanda '+(b+1)+' de '+batches+' con Gemini…';render();
-      const r=await callGeminiJson(buildPrompt(segs[b],passages,n,o,prev),ctl.signal,m=>{job.msg=m;render()});
+      const n=Math.min(6,o.n-b*6);job.msg='Redactando tanda '+(b+1)+' de '+batches+' con '+activeModel+'…';render();
+      const res=await callGeminiJson(buildPrompt(segs[b],passages,n,o,prev),ctl.signal,m=>{job.msg=m;render()},activeModel);
+      activeModel=res.model;
+      const r=res.data;
       const qs=[];
       for(const x of (r&&r.preguntas)||[]){
         if(!x||!x.enunciado||!Array.isArray(x.opciones)||x.opciones.length<2||!(Number.isInteger(x.correcta)&&x.correcta>=0&&x.correcta<x.opciones.length))continue;
