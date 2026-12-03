@@ -1,4 +1,6 @@
 .banqueo-data/
+.cf-dist/
+.wrangler/
 .env
 .env.*
 node_modules/

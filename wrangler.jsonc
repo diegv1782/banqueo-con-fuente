@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "banqueo-con-fuente",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-03",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "build": {
+    "command": "node -e \"const fs=require('node:fs');fs.mkdirSync('.cf-dist',{recursive:true});for(const f of ['index.html','styles.css','app.js'])fs.copyFileSync(f,'.cf-dist/'+f)\""
+  },
+  "assets": {
+    "directory": ".cf-dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}
