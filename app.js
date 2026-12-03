@@ -94,9 +94,12 @@ function del(col,id){if(!db)return Promise.resolve();return chain(col+id,()=>db.
 function updateCloudStatus(){
   const pill=$('cloud-pill'),lbl=$('cloud-label');
   if(!pill||!lbl)return;
-  pill.className='pill'+(storageMode==='google'?' cloud':storageMode==='none'?' warn':'');
+  const remoteCloud=storageMode==='local'&&serverDbReady&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  pill.className='pill'+(storageMode==='google'||remoteCloud?' cloud':storageMode==='none'?' warn':'');
   if(storageMode==='google'&&fbUser){
     lbl.textContent='Google · '+(fbUser.email||fbUser.displayName||'Conectado');
+  }else if(remoteCloud){
+    lbl.textContent='Nube · Cloudflare';
   }else if(storageMode==='local'){
     lbl.textContent=fb?'Local (sin sesión Google)':'Almacenamiento local';
   }else{

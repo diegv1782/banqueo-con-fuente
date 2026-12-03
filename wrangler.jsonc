@@ -9,6 +9,13 @@
       "enabled": true
     }
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "banqueo-db",
+      "database_id": "9933df0b-9623-48fb-b11d-775de4074d19"
+    }
+  ],
   "build": {
     "command": "node -e \"const fs=require('node:fs');fs.mkdirSync('.cf-dist',{recursive:true});for(const f of ['index.html','styles.css','app.js'])fs.copyFileSync(f,'.cf-dist/'+f)\""
   },
